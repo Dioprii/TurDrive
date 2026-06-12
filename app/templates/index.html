@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}ТурДрайв — Лучшие туры{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Найдите свой идеальный тур</h1>
+    <p>Бронируйте онлайн — оплачивайте в нашем офисе</p>
+    <a href="{{ url_for('main.tours') }}" class="btn btn-primary">Смотреть все туры</a>
+</div>
+
+{% if hot_tours %}
+<section class="section">
+    <h2>🔥 Горящие предложения</h2>
+    <div class="tours-grid">
+        {% for tour in hot_tours %}
+        <div class="tour-card">
+            {% if tour.image_filename %}
+                <img src="{{ url_for('static', filename='img/tours/' ~ tour.image_filename) }}"alt="{{ tour.title }}" class="tour-img">
+            {% else %}
+                <div class="tour-img-placeholder">Фото скоро</div>
+            {% endif %}
+            <div class="tour-card-body">
+                <div class="tour-badge-hot">Горящий</div>
+                <h3>{{ tour.title }}</h3>
+                <p class="tour-dest">
+                    {{ tour.destination.country }}, {{ tour.destination.city }}
+                </p>
+                <p class="tour-info">
+                    {{ tour.departure_date.strftime('%d.%m.%Y') }} —
+                    {{ tour.duration_days }} дн. |
+                    {{ tour.hotel_stars }}★ | {{ tour.meal_type }}
+                </p>
+                <div class="tour-price-block">
+                    <span class="tour-price-old">
+                        {{ '{:,.0f}'.format(tour.price_rub) }} ₽
+                    </span>
+                    <span class="tour-price">
+                        {{ '{:,.0f}'.format(tour.discounted_price) }} ₽
+                    </span>
+                </div>
+                <a href="{{ url_for('main.tour_detail', tour_id=tour.id) }}" class="btn btn-primary btn-full">Подробнее</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

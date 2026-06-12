@@ -1,0 +1,30 @@
+﻿{% extends "base.html" %}
+{% block title %}Направления — Менеджер{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Направления</h1>
+    <a href="/manager/destinations/create" class="btn btn-primary">+ Добавить направление</a>
+</div>
+
+<table class="manager-table">
+    <thead>
+        <tr>
+            <th>Страна</th>
+            <th>Город</th>
+            <th>Курорт</th>
+            <th>Туров</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for d in destinations %}
+        <tr>
+            <td>{{ d.country }}</td>
+            <td>{{ d.city }}</td>
+            <td>{{ d.resort or '—' }}</td>
+            <td>{{ d.tours.count() }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,40 @@
+﻿{% extends "base.html" %}
+{% block title %}Вход — ТурДрайв{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Вход</h1>
+    <form method="POST" action="{{ url_for('auth.login') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(class='form-input', placeholder='example@mail.ru') }}
+            {% for error in form.email.errors %}
+                <span class="form-error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.password.label }}
+            <div class="password-wrapper">
+                {{ form.password(class='form-input', id='password',
+                   placeholder='Введите пароль') }}
+                <button type="button" class="btn-eye"
+                        onclick="togglePassword('password', this)">👁</button>
+            </div>
+            {% for error in form.password.errors %}
+                <span class="form-error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class='btn btn-primary btn-full') }}
+    </form>
+
+    <div class="auth-links">
+        <a href="{{ url_for('auth.reset_request') }}">Забыли пароль?</a>
+        <span>·</span>
+        <a href="{{ url_for('auth.register') }}">Нет аккаунта? Зарегистрируйтесь</a>
+    </div>
+</div>
+{% endblock %}

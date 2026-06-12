@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}
+{% block title %}Новое направление — Менеджер{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Новое направление</h1>
+    <a href="/manager/destinations" class="btn btn-secondary">← Назад</a>
+</div>
+
+<form method="POST" class="manager-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-section">
+        <div class="form-group">
+            <label>Страна *</label>
+            <input type="text" name="country" class="form-input" required placeholder="Турция">
+        </div>
+        <div class="form-group">
+            <label>Город *</label>
+            <input type="text" name="city" class="form-input" required placeholder="Анталья">
+        </div>
+        <div class="form-group">
+            <label>Курорт</label>
+            <input type="text" name="resort" class="form-input" placeholder="Кемер">
+        </div>
+        <div class="form-group">
+            <label>Описание</label>
+            <textarea name="description" class="form-input" rows="3"></textarea>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Добавить</button>
+</form>
+{% endblock %}

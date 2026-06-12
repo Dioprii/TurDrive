@@ -1,0 +1,46 @@
+﻿{% extends "base.html" %}
+{% block title %}Редактировать профиль — ТурДрайв{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Редактировать профиль</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.full_name.label }}
+            {{ form.full_name(class='form-input fio-input',
+               placeholder='Иванов Иван Иванович') }}
+            {% for e in form.full_name.errors %}
+                <span class="form-error">{{ e }}</span>
+            {% endfor %}
+        </div>
+
+        <div class="form-group">
+            {{ form.email.label }}
+            {{ form.email(class='form-input',
+               placeholder='example@mail.ru') }}
+            {% for e in form.email.errors %}
+                <span class="form-error">{{ e }}</span>
+            {% endfor %}
+            <small style="color:#888">
+                Внимание: после смены email используйте новый адрес для входа
+            </small>
+        </div>
+
+        <div class="form-group">
+            {{ form.phone.label }}
+            {{ form.phone(class='form-input phone-mask',
+               placeholder='+7 (999) 999-99-99') }}
+            {% for e in form.phone.errors %}
+                <span class="form-error">{{ e }}</span>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class='btn btn-primary btn-full') }}
+    </form>
+    <div class="auth-links">
+        <a href="/cabinet/">← Назад</a>
+    </div>
+</div>
+{% endblock %}

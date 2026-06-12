@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+{% block title %}Избранное — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Избранное</h1>
+
+{% if favorites %}
+<div class="tours-grid">
+    {% for fav in favorites %}
+    <div class="tour-card">
+        {% if fav.tour.image_filename %}
+            <img src="{{ url_for('static', filename='img/tours/' ~ fav.tour.image_filename) }}"
+                 alt="{{ fav.tour.title }}" class="tour-img">
+        {% else %}
+            <div class="tour-img-placeholder">Фото скоро</div>
+        {% endif %}
+        <div class="tour-card-body">
+            <h3>{{ fav.tour.title }}</h3>
+            <p class="tour-dest">
+                {{ fav.tour.destination.country }}, {{ fav.tour.destination.city }}
+            </p>
+            <p class="tour-info">
+                {{ fav.tour.departure_date.strftime('%d.%m.%Y') }} —
+                {{ fav.tour.duration_days }} дн.
+            </p>
+            <p class="tour-price">{{ '{:,.0f}'.format(fav.tour.discounted_price) }} ₽</p>
+            <div class="tour-card-actions">
+                <a href="/tours/{{ fav.tour.id }}" class="btn btn-primary">Подробнее</a>
+                <button class="btn-favorite active" data-tour-id="{{ fav.tour.id }}">♥</button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>Вы ещё не добавили туры в избранное</p>
+    <a href="/tours" class="btn btn-primary">Найти тур</a>
+</div>
+{% endif %}
+{% endblock %}

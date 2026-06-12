@@ -1,0 +1,27 @@
+$gitignore = @'
+# Виртуальное окружение
+venv/
+
+# Секреты
+.env
+
+# Python кэш
+__pycache__/
+*.pyc
+*.pyo
+
+# Миграции (оставляем только структуру)
+migrations/versions/*.py
+
+# Логи
+logs/
+*.log
+
+# Загруженные файлы
+app/static/img/tours/
+
+# IDE
+.vscode/
+.idea/
+'@
+[System.IO.File]::WriteAllText("D:\TURDRIVE\.gitignore", $gitignore, [System.Text.Encoding]::UTF8)

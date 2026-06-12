@@ -1,0 +1,89 @@
+﻿{% extends "base.html" %}
+{% block title %}Бронирование {{ booking.order_number }} — ТурДрайв{% endblock %}
+
+{% block content %}
+<div class="booking-detail">
+    <h1>Бронирование {{ booking.order_number }}</h1>
+
+    <div class="tour-detail-grid">
+        <div>
+            <h2>Детали тура</h2>
+            <table class="info-table">
+                <tr><td>Тур</td><td>{{ booking.tour.title }}</td></tr>
+                <tr><td>Направление</td>
+                    <td>{{ booking.tour.destination.country }},
+                        {{ booking.tour.destination.city }}</td></tr>
+                <tr><td>Отель</td>
+                    <td>{{ booking.tour.hotel_name }}
+                        {{ booking.tour.hotel_stars }}★</td></tr>
+                <tr><td>Питание</td><td>{{ booking.tour.meal_type }}</td></tr>
+                <tr><td>Дата вылета</td>
+                    <td>{{ booking.tour.departure_date.strftime('%d.%m.%Y') }}</td></tr>
+                <tr><td>Дата возврата</td>
+                    <td>{{ booking.tour.return_date.strftime('%d.%m.%Y') }}</td></tr>
+                <tr><td>Туристов</td><td>{{ booking.num_persons }}</td></tr>
+                <tr><td>Страховка</td>
+                    <td>{{ 'Да' if booking.with_insurance else 'Нет' }}</td></tr>
+                <tr><td>Трансфер</td>
+                    <td>{{ 'Да' if booking.with_transfer else 'Нет' }}</td></tr>
+                <tr><td>Итого</td>
+                    <td><strong>
+                        {{ '{:,.0f}'.format(booking.total_price) }} руб.
+                    </strong></td></tr>
+            </table>
+
+            <h2>Туристы</h2>
+            {% for t in booking.travelers %}
+            <div class="traveler-card">
+                <strong>{{ t.full_name }}</strong>
+                {% if t.is_lead %}
+                    <span class="badge">Основной</span>
+                {% endif %}
+                <p>Дата рождения: {{ t.birth_date.strftime('%d.%m.%Y') }}</p>
+                {% if t.passport_number %}
+                    <p>Телефон: {{ t.passport_number }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div>
+            <div class="booking-card">
+                <h2>Статус</h2>
+                <span class="status-badge status-{{ booking.status }} status-lg">
+                    {% if booking.status == 'pending' %}Ожидает оплаты в офисе
+                    {% elif booking.status == 'confirmed' %}Подтверждено
+                    {% elif booking.status == 'cancelled' %}Отменено
+                    {% elif booking.status == 'completed' %}Завершено
+                    {% endif %}
+                </span>
+
+                {% if booking.status == 'pending' %}
+                <div class="booking-note" style="margin-top:1rem">
+                    Для оплаты посетите наш офис:<br>
+                    <strong>Томск, ул. Ленина, 1</strong><br>
+                    Пн–Пт: 9:00–18:00
+                </div>
+                <form method="POST"
+                      action="/cabinet/bookings/{{ booking.id }}/cancel"
+                      onsubmit="return confirm('Отменить бронирование?')">
+                    <input type="hidden" name="csrf_token"
+                           value="{{ csrf_token() }}">
+                    <button type="submit"
+                            class="btn btn-danger btn-full"
+                            style="margin-top:1rem">
+                        Отменить бронирование
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem">
+        <a href="/cabinet/bookings" class="btn btn-secondary">
+            ← К списку броней
+        </a>
+    </div>
+</div>
+{% endblock %}

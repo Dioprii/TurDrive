@@ -1,0 +1,43 @@
+﻿{% extends "base.html" %}
+{% block title %}Мои бронирования — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Мои бронирования</h1>
+
+{% if bookings %}
+<div class="bookings-list">
+    {% for b in bookings %}
+    <div class="booking-row">
+        <div class="booking-row-info">
+            <h3>{{ b.tour.title }}</h3>
+            <p class="tour-dest">
+                {{ b.tour.destination.country }}, {{ b.tour.destination.city }}
+            </p>
+            <p class="tour-info">
+                {{ b.tour.departure_date.strftime('%d.%m.%Y') }} —
+                {{ b.tour.return_date.strftime('%d.%m.%Y') }} |
+                {{ b.num_persons }} чел.
+            </p>
+            <p class="tour-info">Заказ: <strong>{{ b.order_number }}</strong></p>
+        </div>
+        <div class="booking-row-status">
+            <span class="status-badge status-{{ b.status }}">
+                {% if b.status == 'pending' %}Ожидает оплаты
+                {% elif b.status == 'confirmed' %}Подтверждено
+                {% elif b.status == 'cancelled' %}Отменено
+                {% elif b.status == 'completed' %}Завершено
+                {% endif %}
+            </span>
+            <p class="tour-price">{{ '{:,.0f}'.format(b.total_price) }} руб.</p>
+            <a href="/cabinet/bookings/{{ b.id }}" class="btn btn-secondary">Подробнее</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <p>У вас пока нет бронирований</p>
+    <a href="/tours" class="btn btn-primary">Найти тур</a>
+</div>
+{% endif %}
+{% endblock %}

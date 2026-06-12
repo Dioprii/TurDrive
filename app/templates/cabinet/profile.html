@@ -1,0 +1,33 @@
+﻿{% extends "base.html" %}
+{% block title %}Личный кабинет — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Личный кабинет</h1>
+
+<div class="cabinet-grid">
+    <div class="cabinet-card">
+        <h2>Мои данные</h2>
+        <table class="info-table">
+            <tr><td>Имя</td><td>{{ current_user.full_name }}</td></tr>
+            <tr><td>Email</td><td>{{ current_user.email }}</td></tr>
+            <tr><td>Телефон</td>
+                <td>{{ current_user.phone or 'Не указан' }}</td></tr>
+            <tr><td>Дата рождения</td>
+                <td>{{ current_user.birth_date.strftime('%d.%m.%Y')
+                    if current_user.birth_date else 'Не указана' }}</td></tr>
+            <tr><td>Аккаунт создан</td>
+                <td>{{ current_user.created_at.strftime('%d.%m.%Y') }}</td></tr>
+        </table>
+        <a href="/cabinet/edit" class="btn btn-secondary">Редактировать</a>
+    </div>
+
+    <div class="cabinet-card">
+        <h2>Быстрые ссылки</h2>
+        <div class="cabinet-links">
+            <a href="/cabinet/bookings" class="cabinet-link">Мои бронирования</a>
+            <a href="/cabinet/favorites" class="cabinet-link">Избранное</a>
+            <a href="/tours" class="cabinet-link">Поиск туров</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

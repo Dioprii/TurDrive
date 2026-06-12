@@ -1,0 +1,159 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ "Редактировать" if tour else "Создать" }} тур — Менеджер{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ "Редактировать тур" if tour else "Новый тур" }}</h1>
+    <a href="/manager/tours" class="btn btn-secondary">← Назад</a>
+</div>
+
+<form method="POST" enctype="multipart/form-data" class="manager-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-section">
+        <h3>Основная информация</h3>
+        <div class="form-group">
+            <label>Направление *</label>
+            <select name="destination_id" class="form-input" required>
+                {% for d in destinations %}
+                <option value="{{ d.id }}"
+                    {% if tour and tour.destination_id == d.id %}selected{% endif %}>
+                    {{ d.country }}, {{ d.city }}{% if d.resort %} — {{ d.resort }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Название тура *</label>
+            <input type="text" name="title" class="form-input" required
+                   value="{{ tour.title if tour else '' }}"
+                   placeholder="Например: Отдых в Турции 7 ночей">
+        </div>
+        <div class="form-group">
+            <label>Описание</label>
+            <textarea name="description" class="form-input" rows="4">{{ tour.description if tour else '' }}</textarea>
+        </div>
+        <div class="form-group">
+            <label>Фото тура (JPG, PNG, WEBP, макс. 5 МБ)</label>
+            {% if tour and tour.image_filename %}
+                <div style="margin-bottom:0.5rem">
+                    <img src="/static/img/tours/{{ tour.image_filename }}"
+                         style="height:100px;border-radius:6px;object-fit:cover">
+                    <p style="font-size:0.85rem;color:#666;margin-top:0.3rem">
+                        Загрузите новое фото чтобы заменить текущее
+                    </p>
+                </div>
+            {% endif %}
+            <input type="file" name="image" class="form-input"
+                   accept=".jpg,.jpeg,.png,.webp">
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Отель</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Название отеля</label>
+                <input type="text" name="hotel_name" class="form-input"
+                       value="{{ tour.hotel_name if tour else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Звёздность</label>
+                <select name="hotel_stars" class="form-input">
+                    {% for s in [1,2,3,4,5] %}
+                    <option value="{{ s }}"
+                        {% if tour and tour.hotel_stars == s %}selected
+                        {% elif not tour and s == 3 %}selected{% endif %}>{{ s }}★</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Питание</label>
+                <select name="meal_type" class="form-input">
+                    {% for m in ["BB","HB","FB","AI","RO"] %}
+                    <option value="{{ m }}"
+                        {% if tour and tour.meal_type == m %}selected{% endif %}>{{ m }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Даты и цена</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Дата вылета *</label>
+                <input type="date" name="departure_date" class="form-input" required
+                       value="{{ tour.departure_date.strftime('%Y-%m-%d') if tour else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Дата возвращения *</label>
+                <input type="date" name="return_date" class="form-input" required
+                       value="{{ tour.return_date.strftime('%Y-%m-%d') if tour else '' }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Цена (₽) *</label>
+                <input type="number" name="price_rub" class="form-input"
+                       required min="1" step="0.01"
+                       value="{{ tour.price_rub if tour else '' }}">
+            </div>
+            <div class="form-group">
+                <label>Всего мест *</label>
+                <input type="number" name="total_seats" class="form-input"
+                       required min="1"
+                       value="{{ tour.total_seats if tour else '' }}">
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h3>Дополнительно</h3>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_hot"
+                           {% if tour and tour.is_hot %}checked{% endif %}>
+                    Горящий тур
+                </label>
+            </div>
+            <div class="form-group">
+                <label>Скидка (%)</label>
+                <input type="number" name="discount_pct" class="form-input"
+                       min="0" max="90" value="{{ tour.discount_pct if tour else 0 }}">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="has_insurance"
+                           {% if not tour or tour.has_insurance %}checked{% endif %}>
+                    Доступна страховка
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="has_transfer"
+                           {% if not tour or tour.has_transfer %}checked{% endif %}>
+                    Доступен трансфер
+                </label>
+            </div>
+            {% if tour %}
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_active"
+                           {% if tour.is_active %}checked{% endif %}>
+                    Тур активен
+                </label>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        {{ "Сохранить изменения" if tour else "Создать тур" }}
+    </button>
+</form>
+{% endblock %}

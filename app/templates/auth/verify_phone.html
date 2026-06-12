@@ -1,0 +1,33 @@
+﻿{% extends "base.html" %}
+{% block title %}Подтверждение телефона — ТурДрайв{% endblock %}
+
+{% block content %}
+<div class="auth-card">
+    <h1>Подтверждение телефона</h1>
+    <p class="auth-hint">
+        Мы отправили 6-значный код на номер<br>
+        <strong>{{ phone }}</strong><br>
+        Код действует 10 минут.
+    </p>
+
+    <form method="POST" action="{{ url_for('auth.verify_phone') }}">
+        {{ form.hidden_tag() }}
+
+        <div class="form-group">
+            {{ form.code.label }}
+            {{ form.code(class='form-input form-input-code',
+               placeholder='000000', maxlength=6,
+               autocomplete='one-time-code') }}
+            {% for error in form.code.errors %}
+                <span class="form-error">{{ error }}</span>
+            {% endfor %}
+        </div>
+
+        {{ form.submit(class='btn btn-primary btn-full') }}
+    </form>
+
+    <div class="auth-links">
+        <a href="{{ url_for('auth.register') }}">← Вернуться к регистрации</a>
+    </div>
+</div>
+{% endblock %}

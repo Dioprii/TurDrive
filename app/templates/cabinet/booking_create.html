@@ -1,0 +1,125 @@
+﻿{% extends "base.html" %}
+{% block title %}Бронирование — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Оформление брони</h1>
+<h2 class="tour-dest" style="margin-bottom:1.5rem">{{ tour.title }}</h2>
+
+<div id="user-prefill"
+     data-name="{{ current_user.full_name }}"
+     data-phone="{{ current_user.phone or '' }}"
+     data-birth="{{ current_user.birth_date.strftime('%d.%m.%Y') if current_user.birth_date else '' }}"
+     style="display:none"></div>
+
+<form method="POST" id="booking-form">
+    {{ form.hidden_tag() }}
+    <div class="booking-form-grid">
+        <div>
+            <div class="form-section">
+                <h3>Параметры</h3>
+                <div class="form-group">
+                    {{ form.num_persons.label }}
+                    {{ form.num_persons(class='form-input', id='num-persons',
+                       min=1, max=tour.available_seats) }}
+                    {% for e in form.num_persons.errors %}
+                        <span class="form-error">{{ e }}</span>
+                    {% endfor %}
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.with_insurance() }} Страховка (+1 500 руб./чел.)
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        {{ form.with_transfer() }} Трансфер (+800 руб./чел.)
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3>Данные туристов</h3>
+                <p class="auth-hint" style="text-align:left;margin-bottom:1rem">
+                    Данные первого туриста заполнены из вашего профиля.
+                    При необходимости их можно изменить.
+                </p>
+                {% for t in form.travelers %}
+                <div class="traveler-form-block">
+                    <h4>Турист {{ loop.index }}
+                        {% if loop.first %}(основной){% endif %}</h4>
+
+                    <div class="form-group">
+                        {{ t.full_name.label }}
+                        {{ t.full_name(class='form-input fio-input traveler-name',
+                           placeholder='Иванов Иван Иванович') }}
+                        {% for e in t.full_name.errors %}
+                            <span class="form-error">{{ e }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ t.birth_date.label }}
+                        {{ t.birth_date(class='form-input datepicker traveler-birth',
+                           placeholder='ДД.ММ.ГГГГ') }}
+                        {% for e in t.birth_date.errors %}
+                            <span class="form-error">{{ e }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-group">
+                        {{ t.phone.label }}
+                        {{ t.phone(class='form-input phone-mask traveler-phone',
+                           placeholder='+7 (999) 999-99-99') }}
+                        {% for e in t.phone.errors %}
+                            <span class="form-error">{{ e }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div>
+            <div class="booking-card">
+                <h3>Итог</h3>
+                <table class="info-table">
+                    <tr><td>Тур</td>
+                        <td>{{ '{:,.0f}'.format(tour.discounted_price) }} руб./чел.</td></tr>
+                    <tr><td>Вылет</td>
+                        <td>{{ tour.departure_date.strftime('%d.%m.%Y') }}</td></tr>
+                    <tr><td>Отель</td>
+                        <td>{{ tour.hotel_name }} {{ tour.hotel_stars }}★</td></tr>
+                    <tr><td>Мест осталось</td>
+                        <td>{{ tour.available_seats }}</td></tr>
+                </table>
+                <div class="booking-note">
+                    Оплата производится в офисе после подтверждения брони менеджером.
+                    Бронирование доступно только при наличии хотя бы одного совершеннолетнего туриста (18+).
+                </div>
+                {{ form.submit(class='btn btn-primary btn-full') }}
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var data = document.getElementById('user-prefill').dataset;
+    var nameFields  = document.querySelectorAll('.traveler-name');
+    var birthFields = document.querySelectorAll('.traveler-birth');
+    var phoneFields = document.querySelectorAll('.traveler-phone');
+
+    if (nameFields[0])  nameFields[0].value  = data.name  || '';
+    if (birthFields[0]) birthFields[0].value = data.birth || '';
+    if (phoneFields[0]) phoneFields[0].value = data.phone || '';
+
+    // Переинициализируем flatpickr после заполнения
+    if (window.flatpickr && birthFields[0] && data.birth) {
+        birthFields[0]._flatpickr && birthFields[0]._flatpickr.setDate(data.birth, false, 'd.m.Y');
+    }
+    if (window.IMask && phoneFields[0] && data.phone) {
+        phoneFields[0]._imask && phoneFields[0]._imask.updateValue();
+    }
+});
+</script>
+{% endblock %}

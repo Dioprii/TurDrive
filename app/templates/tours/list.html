@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}Каталог туров — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Каталог туров</h1>
+
+<form method="GET" action="{{ url_for('main.tours') }}" class="filter-form">
+    <div class="filter-row">
+        <div class="filter-group">
+            <label>Страна</label>
+            <select name="country" class="form-input">
+                <option value="">Все страны</option>
+                {% for d in destinations %}
+                    <option value="{{ d.country }}"
+                        {% if request.args.get('country') == d.country %}selected{% endif %}>
+                        {{ d.country }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Звёздность отеля</label>
+            <select name="stars" class="form-input">
+                <option value="">Любая</option>
+                {% for s in [3, 4, 5] %}
+                    <option value="{{ s }}"
+                        {% if request.args.get('stars') == s|string %}selected{% endif %}>
+                        {{ s }}★
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Питание</label>
+            <select name="meal_type" class="form-input">
+                <option value="">Любое</option>
+                {% for m in ['BB','HB','FB','AI','RO'] %}
+                    <option value="{{ m }}"
+                        {% if request.args.get('meal_type') == m %}selected{% endif %}>
+                        {{ m }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Цена от (₽)</label>
+            <input type="number" name="min_price" class="form-input"
+                   value="{{ request.args.get('min_price', '') }}"
+                   placeholder="0" min="0">
+        </div>
+        <div class="filter-group">
+            <label>Цена до (₽)</label>
+            <input type="number" name="max_price" class="form-input"
+                   value="{{ request.args.get('max_price', '') }}"
+                   placeholder="999999" min="0">
+        </div>
+        <div class="filter-group filter-btn-group">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            <a href="{{ url_for('main.tours') }}" class="btn btn-secondary">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+{% if tours %}
+    <p class="results-count">Найдено туров: {{ tours|length }}</p>
+    <div class="tours-grid">
+        {% for tour in tours %}
+        <div class="tour-card">
+            {% if tour.image_filename %}
+                <img src="{{ url_for('static', filename='img/tours/' ~ tour.image_filename) }}"
+                     alt="{{ tour.title }}" class="tour-img">
+            {% else %}
+                <div class="tour-img-placeholder">Фото скоро</div>
+            {% endif %}
+            <div class="tour-card-body">
+                {% if tour.is_hot %}
+                    <div class="tour-badge-hot">Горящий −{{ tour.discount_pct }}%</div>
+                {% endif %}
+                <h3>{{ tour.title }}</h3>
+                <p class="tour-dest">
+                    {{ tour.destination.country }}, {{ tour.destination.city }}
+                </p>
+                <p class="tour-info">
+                    {{ tour.departure_date.strftime('%d.%m.%Y') }} —
+                    {{ tour.duration_days }} дн. |
+                    {{ tour.hotel_stars }}★ | {{ tour.meal_type }}
+                </p>
+                <p class="tour-info">
+                    Мест осталось: {{ tour.available_seats }}
+                </p>
+                <div class="tour-price-block">
+                    {% if tour.is_hot %}
+                        <span class="tour-price-old">
+                            {{ '{:,.0f}'.format(tour.price_rub) }} ₽
+                        </span>
+                    {% endif %}
+                    <span class="tour-price">
+                        {{ '{:,.0f}'.format(tour.discounted_price) }} ₽
+                    </span>
+                </div>
+                <div class="tour-card-actions">
+                    <a href="{{ url_for('main.tour_detail', tour_id=tour.id) }}"
+                       class="btn btn-primary">Подробнее</a>
+                    {% if current_user.is_authenticated %}
+                        <button class="btn-favorite {% if tour.id in favorite_ids %}active{% endif %}"
+                                data-tour-id="{{ tour.id }}">
+                            {% if tour.id in favorite_ids %}♥{% else %}♡{% endif %}
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <p>Туры по заданным параметрам не найдены.</p>
+        <a href="{{ url_for('main.tours') }}" class="btn btn-secondary">Сбросить фильтры</a>
+    </div>
+{% endif %}
+{% endblock %}

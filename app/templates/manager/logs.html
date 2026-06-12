@@ -1,0 +1,41 @@
+﻿{% extends "base.html" %}
+{% block title %}Журнал аудита — Менеджер{% endblock %}
+
+{% block content %}
+<h1>Журнал аудита</h1>
+
+<table class="manager-table">
+    <thead>
+        <tr>
+            <th>Дата</th>
+            <th>Пользователь</th>
+            <th>Действие</th>
+            <th>Объект</th>
+            <th>Детали</th>
+            <th>IP</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs.items %}
+        <tr>
+            <td>{{ log.created_at.strftime('%d.%m.%Y %H:%M:%S') }}</td>
+            <td>{{ log.user.email if log.user else '—' }}</td>
+            <td><code>{{ log.action }}</code></td>
+            <td>{% if log.entity_type %}{{ log.entity_type }} #{{ log.entity_id }}{% else %}—{% endif %}</td>
+            <td>{{ log.details or '—' }}</td>
+            <td>{{ log.ip_address or '—' }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div class="pagination">
+    {% if logs.has_prev %}
+        <a href="/manager/logs?page={{ logs.prev_num }}" class="btn btn-secondary">← Назад</a>
+    {% endif %}
+    <span>Страница {{ logs.page }} из {{ logs.pages }}</span>
+    {% if logs.has_next %}
+        <a href="/manager/logs?page={{ logs.next_num }}" class="btn btn-secondary">Вперёд →</a>
+    {% endif %}
+</div>
+{% endblock %}

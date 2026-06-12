@@ -1,0 +1,52 @@
+﻿{% extends "base.html" %}
+{% block title %}Пользователи — Менеджер{% endblock %}
+
+{% block content %}
+<h1>Пользователи</h1>
+
+<table class="manager-table">
+    <thead>
+        <tr>
+            <th>Имя</th>
+            <th>Email</th>
+            <th>Телефон</th>
+            <th>Роль</th>
+            <th>Статус</th>
+            <th>Дата регистрации</th>
+            <th>Действие</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for u in users %}
+        <tr>
+            <td>{{ u.full_name }}</td>
+            <td>{{ u.email }}</td>
+            <td>{{ u.phone or '—' }}</td>
+            <td>{{ u.role }}</td>
+            <td>
+                {% if u.is_active %}
+                    <span class="status-badge status-confirmed">Активен</span>
+                {% else %}
+                    <span class="status-badge status-cancelled">Заблокирован</span>
+                {% endif %}
+            </td>
+            <td>{{ u.created_at.strftime('%d.%m.%Y') }}</td>
+            <td>
+                {% if u.role != 'manager' %}
+                <form method="POST" action="/manager/users/{{ u.id }}/toggle"
+                      onsubmit="return confirm('Изменить статус пользователя?')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit"
+                            class="btn btn-sm {% if u.is_active %}btn-danger{% else %}btn-primary{% endif %}">
+                        {% if u.is_active %}Заблокировать{% else %}Разблокировать{% endif %}
+                    </button>
+                </form>
+                {% else %}
+                    <span style="color:#999">—</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

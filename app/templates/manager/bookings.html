@@ -1,0 +1,69 @@
+﻿{% extends "base.html" %}
+{% block title %}Брони — Менеджер{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Бронирования</h1>
+    <div class="filter-row">
+        <a href="/manager/bookings" class="btn {% if not status %}btn-primary{% else %}btn-secondary{% endif %}">Все</a>
+        <a href="/manager/bookings?status=pending" class="btn {% if status == 'pending' %}btn-primary{% else %}btn-secondary{% endif %}">Ожидают</a>
+        <a href="/manager/bookings?status=confirmed" class="btn {% if status == 'confirmed' %}btn-primary{% else %}btn-secondary{% endif %}">Подтверждённые</a>
+        <a href="/manager/bookings?status=cancelled" class="btn {% if status == 'cancelled' %}btn-primary{% else %}btn-secondary{% endif %}">Отменённые</a>
+        <a href="/manager/bookings?status=completed" class="btn {% if status == 'completed' %}btn-primary{% else %}btn-secondary{% endif %}">Завершённые</a>
+    </div>
+</div>
+
+{% if bookings %}
+<table class="manager-table">
+    <thead>
+        <tr>
+            <th>Номер заказа</th>
+            <th>Клиент</th>
+            <th>Тур</th>
+            <th>Чел.</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+            <th>Дата</th>
+            <th>Изменить статус</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in bookings %}
+        <tr>
+            <td>{{ b.order_number }}</td>
+            <td>{{ b.user.full_name }}<br><small>{{ b.user.email }}</small></td>
+            <td>{{ b.tour.title }}</td>
+            <td>{{ b.num_persons }}</td>
+            <td>{{ '{:,.0f}'.format(b.total_price) }} ₽</td>
+            <td>
+                <span class="status-badge status-{{ b.status }}">
+                    {% if b.status == 'pending' %}Ожидает
+                    {% elif b.status == 'confirmed' %}Подтверждено
+                    {% elif b.status == 'cancelled' %}Отменено
+                    {% elif b.status == 'completed' %}Завершено
+                    {% endif %}
+                </span>
+            </td>
+            <td>{{ b.booked_at.strftime('%d.%m.%Y') }}</td>
+            <td>
+                <form method="POST" action="/manager/bookings/{{ b.id }}/status">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="table-actions">
+                        <select name="status" class="form-input form-input-sm">
+                            <option value="pending" {% if b.status == 'pending' %}selected{% endif %}>Ожидает</option>
+                            <option value="confirmed" {% if b.status == 'confirmed' %}selected{% endif %}>Подтвердить</option>
+                            <option value="cancelled" {% if b.status == 'cancelled' %}selected{% endif %}>Отменить</option>
+                            <option value="completed" {% if b.status == 'completed' %}selected{% endif %}>Завершить</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">OK</button>
+                    </div>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state"><p>Броней нет</p></div>
+{% endif %}
+{% endblock %}

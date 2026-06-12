@@ -1,0 +1,71 @@
+﻿{% extends "base.html" %}
+{% block title %}Панель менеджера — ТурДрайв{% endblock %}
+
+{% block content %}
+<h1>Панель менеджера</h1>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ total_tours }}</div>
+        <div class="stat-label">Активных туров</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_bookings }}</div>
+        <div class="stat-label">Всего броней</div>
+    </div>
+    <div class="stat-card stat-card-warning">
+        <div class="stat-number">{{ pending }}</div>
+        <div class="stat-label">Ожидают оплаты</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ total_users }}</div>
+        <div class="stat-label">Пользователей</div>
+    </div>
+</div>
+
+<div class="manager-nav">
+    <a href="/manager/tours" class="manager-nav-btn">Туры</a>
+    <a href="/manager/destinations" class="manager-nav-btn">Направления</a>
+    <a href="/manager/bookings" class="manager-nav-btn">Брони</a>
+    <a href="/manager/users" class="manager-nav-btn">Пользователи</a>
+    <a href="/manager/logs" class="manager-nav-btn">Логи</a>
+</div>
+
+<h2 style="margin-bottom:1rem">Последние бронирования</h2>
+{% if recent_bookings %}
+<table class="manager-table">
+    <thead>
+        <tr>
+            <th>Номер заказа</th>
+            <th>Пользователь</th>
+            <th>Тур</th>
+            <th>Сумма</th>
+            <th>Статус</th>
+            <th>Дата</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for b in recent_bookings %}
+        <tr>
+            <td>{{ b.order_number }}</td>
+            <td>{{ b.user.full_name }}</td>
+            <td>{{ b.tour.title }}</td>
+            <td>{{ '{:,.0f}'.format(b.total_price) }} ₽</td>
+            <td>
+                <span class="status-badge status-{{ b.status }}">
+                    {% if b.status == 'pending' %}Ожидает
+                    {% elif b.status == 'confirmed' %}Подтверждено
+                    {% elif b.status == 'cancelled' %}Отменено
+                    {% elif b.status == 'completed' %}Завершено
+                    {% endif %}
+                </span>
+            </td>
+            <td>{{ b.booked_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<div class="empty-state"><p>Броней пока нет</p></div>
+{% endif %}
+{% endblock %}
